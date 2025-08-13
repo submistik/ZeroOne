@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>ZeroOne - Projects</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* --- GLOBAL STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #121826, #1a2238);
+            color: #e0e0ff;
+            line-height: 1.7;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* --- МЕНЮ --- */
+        .navbar {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-link {
+            flex: 1;
+            text-align: center;
+            padding: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link.active {
+            color: #a3d9ff;
+            background: rgba(255, 255, 255, 0.1);
+            text-shadow: 0 0 5px rgba(163, 217, 255, 0.4);
+        }
+
+        .nav-link:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- СЕКЦИИ --- */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* --- ЗАГОЛОВКИ --- */
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1, h2, h3 {
+            color: #a3d9ff;
+            margin-bottom: 15px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        a {
+            color: #82aaff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #5c8bfe;
+            color: white;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(92, 139, 254, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(92, 139, 254, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .note {
+            font-size: 0.9em;
+            opacity: 0.7;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* --- PROJECT GRID --- */
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .project-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .project-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #333;
+        }
+
+        .project-content {
+            padding: 20px;
+        }
+
+        .project-content h3 {
+            font-size: 1.3em;
+        }
+
+        .bot-link {
+            font-size: 0.9em;
+            color: #888;
+            margin: 10px 0;
+        }
+
+        /* --- ANIMATION --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .project-card {
+            animation: fadeIn 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .project-card:nth-child(1) { animation-delay: 0.1s; }
+        .project-card:nth-child(2) { animation-delay: 0.2s; }
+        .project-card:nth-child(3) { animation-delay: 0.3s; }
+        .project-card:nth-child(4) { animation-delay: 0.4s; }
+        .project-card:nth-child(5) { animation-delay: 0.5s; }
+        .project-card:nth-child(6) { animation-delay: 0.6s; }
+        .project-card:nth-child(7) { animation-delay: 0.7s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- === МЕНЮ === -->
+        <nav class="navbar">
+            <a href="#" class="nav-link active" data-screen="home">🏠 Home</a>
+            <a href="#" class="nav-link" data-screen="projects">📁 Projects</a>
+            <a href="#" class="nav-link" data-screen="about">🧑‍💻 About</a>
+            <a href="#" class="nav-link" data-screen="news">🔔 News</a>
+        </nav>
+
+        <!-- === ДОМАШНЯЯ СТРАНИЦА === -->
+        <section id="home" class="screen active">
+            <header>
+                <h1>🚀 ZeroOne Projects</h1>
+                <p>Developer • Bot Creator • Web Apps</p>
+            </header>
+            <p>Welcome to my world of fun and useful Telegram bots and web apps. Click on the menu to explore my projects, learn about me, or check the latest news.</p>
+            <p>💡 Tip: Open projects inside <strong>Telegram Web App</strong> for the best experience.</p>
+        </section>
+
+        <!-- === ПРОЕКТЫ === -->
+        <section id="projects" class="screen">
+            <header>
+                <h1>🎮 My Projects</h1>
+                <p>Click on any project to play or use it</p>
+            </header>
+
+            <div class="projects">
+
+                <!-- Geometry Cloud -->
+                <div class="project-card">
+                    <div class="project-img" style="background: #2d3748;"></div>
+                    <div class="project-content">
+                        <h3>Geometry Cloud</h3>
+                        <p>A fast-paced rhythm game inspired by Geometry Dash. Jump, fly, and survive through challenging levels. Test your reflexes!</p>
+                        <a href="https://ffnqoq.mimo.run/index.html" target="_blank" class="btn">Play Now</a>
+                        <div class="bot-link">Bot: <a href="https://t.me/GEOMETRYCLOUDbot" target="_blank">@GEOMETRYCLOUDbot</a></div>
+                    </div>
+                </div>
+
+                <!-- Snake -->
+                <div class="project-card">
+                    <div class="project-img" style="background: #1a362a;"></div>
+                    <div class="project-content">
+                        <h3>Snake Game</h3>
+                        <p>Classic Snake game with a modern twist. Eat cubes, grow longer, and avoid walls. How high can you score?</p>
+                        <a href="https://hqipgj.mimo.run/index.html" target="_blank" class="btn">Play Now</a>
+                        <div class="bot-link">Bot: <a href="https://t.me/cubesnakebot" target="_blank">@cubesnakebot</a></div>
+                    </div>
+                </div>
+
+                <!-- Cat Game -->
+                <div class="project-card">
+                    <div class="project-img" style="background: #3a2a44;"></div>
+                    <div class="project-content">
+                        <h3>Cat Game</h3>
+                        <p>Click on the planet to earn points! Designed for cats (and their owners). Simple, fun, and addictive.</p>
+                        <a href="https://ma3o4a.mimo.run/index.html" target="_blank" class="btn">Play Now</a>
+                        <div class="bot-link">Bot: <a href="https://t.me/catgameTGbot" target="_blank">@catgameTGbot</a></div>
+                    </div>
+                </div>
+
+                <!-- Tic-Tac-Toe -->
+                <div class="project-card">
+                    <div class="project-img" style="background: #2a3a59;"></div>
+                    <div class="project-content">
+                        <h3>Tic-Tac-Toe</h3>
+                        <p>Classic X and O game. Challenge your friends or play against the AI. Simple but strategic!</p>
+                        <a href="https://c7uuiw.mimo.run/index.html" target="_blank" class="btn">Play Now</a>
+                        <div class="bot-link">Bot: <a href="https://t.me/cubesnakebot" target="_blank">@cubesnakebot</a></div>
+                    </div>
+                </div>
+
+                <!-- Peace Corner -->
+                <div class="project-card">
+                    <div class="project-img" style="background: #1e293b;"></div>
+                    <div class="project-content">
+                        <h3>Peace Corner</h3>
+                        <p>A calming space for when you're feeling down. Share your thoughts, breathe, listen to music, and get gentle advice.</p>
+                        <a href="https://r2my0n.mimo.run/index.html" target="_blank" class="btn">Open Now</a>
+                        <p><em>No bot needed — open directly in any browser.</em></p>
+                    </div>
+                </div>
+
+                <!-- Download Text File -->
+                <div class="project-card">
+                    <div class="project-img" style="background: #3d3d3d;"></div>
+                    <div class="project-content">
+                        <h3>Download Text File</h3>
+                        <p>Paste code and let the app detect the programming language. Automatically downloads with the correct extension (.py, .js, etc.).</p>
+                        <a href="https://nkjfuv.mimo.run/index.html" target="_blank" class="btn">Try Now</a>
+                        <div class="bot-link">Bot: <a href="https://t.me/download_textfilebot" target="_blank">@download_textfilebot</a></div>
+                    </div>
+                </div>
+
+                <!-- Clicker Game -->
+                <div class="project-card">
+                    <div class="project-img" style="background: #4a2f2f;"></div>
+                    <div class="project-content">
+                        <h3>Super Clicker</h3>
+                        <p>Click as fast as you can in 30 seconds! Compete with friends and climb the leaderboard.</p>
+                        <a href="https://tif81w.mimo.run/index.html" target="_blank" class="btn">Play Now</a>
+                        <div class="bot-link">Bot: <a href="https://t.me/super2_9clickerbot" target="_blank">@super2_9clickerbot</a></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- === ОБО МНЕ === -->
+        <section id="about" class="screen">
+            <header>
+                <h1>👨‍💻 About Me</h1>
+                <p>Creative Developer & Bot Creator</p>
+            </header>
+            <p>I'm a passionate developer creating fun and useful Telegram bots and web apps. I love coding, gaming, and bringing ideas to life.</p>
+            <p>My goal is to make simple, beautiful, and interactive tools and games that people enjoy using every day.</p>
+            <p>If you like my work, feel free to follow my journey!</p>
+        </section>
+
+        <!-- === НОВОСТИ === -->
+        <section id="news" class="screen">
+            <header>
+                <h1>🔔 ZeroOne News</h1>
+                <p>The official news channel</p>
+            </header>
+            <p>Welcome to the official <strong>ZeroOne news</strong> channel updates page.</p>
+            <p>This channel shares updates about:</p>
+            <ul style="text-align: left; margin: 20px auto; max-width: 500px;">
+                <li>🚀 New bot and app releases</li>
+                <li>💰 Crypto news and trends</li>
+                <li>📱 Telegram updates and features</li>
+                <li>🔧 Tech tools and web experiments</li>
+            </ul>
+            <p>Stay in the loop!</p>
+            <a href="https://t.me/Zero_One_news" target="_blank" class="btn">Open Channel</a>
+        </section>
+
+        <!-- === ПРИМЕЧАНИЕ === -->
+        <p class="note">
+            💡 <strong>Tip:</strong> For the best experience, open apps inside <strong>Telegram Web App</strong>.<br>
+            All projects are free and work offline.
+        </p>
+    </div>
+
+    <script>
+        // Telegram WebApp
+        if (window.Telegram?.WebApp) {
+            Telegram.WebApp.ready();
+        }
+
+        // Навигация по меню
+        const navLinks = document.querySelectorAll('.nav-link');
+        const screens = document.querySelectorAll('.screen');
+
+        function showScreen(screenId) {
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            document.getElementById(screenId).classList.add('active');
+            document.querySelector(`[data-screen="${screenId}"]`).classList.add('active');
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const screenId = link.getAttribute('data-screen');
+                showScreen(screenId);
+            });
+        });
+    </script>
+</body>
+</html>
